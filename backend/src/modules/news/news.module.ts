@@ -1,4 +1,3 @@
-import { MailProvider, MailProviderKeys, mailProviders } from "@hyoretsu/providers";
 import { Module } from "@nestjs/common";
 
 import { PrismaService } from "@database/prisma.service";

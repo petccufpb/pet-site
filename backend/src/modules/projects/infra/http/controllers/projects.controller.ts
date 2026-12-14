@@ -339,6 +339,7 @@ export default class ProjectsController {
   }
 
   @Delete("participations")
+  @UseGuards(AdminGuard)
   async deleteProjectsParticipations(
     @QueryRequired("email") email: string,
     @QueryRequired("eventId") eventId: string,

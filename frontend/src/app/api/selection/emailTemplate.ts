@@ -1,4 +1,16 @@
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function buildEmail({ name, cpf }: { name: string; cpf: string }): string {
+  const safeName = escapeHtml(name);
+  const safeCpf = escapeHtml(cpf ?? "");
+
   return `<html>
     <head>
       <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,9 +36,9 @@ export function buildEmail({ name, cpf }: { name: string; cpf: string }): string
         <hr />
         <div style="padding: 1.5rem 5rem; box-sizing: border-box;">
           <h2 style="font-family: 'Inter', sans-serif;">Nome do Candidato:</h2>
-          <div style="margin-bottom: 1rem; padding: 0.3rem 1rem; font-style: italic;">${name}</div>
+          <div style="margin-bottom: 1rem; padding: 0.3rem 1rem; font-style: italic;">${safeName}</div>
           <h2 style="font-family: 'Inter', sans-serif;">CPF do Candidato:</h2>
-          <div style="margin-bottom: 1rem;padding: 0.3rem 1rem; font-style: italic;">${cpf}</div>
+          <div style="margin-bottom: 1rem;padding: 0.3rem 1rem; font-style: italic;">${safeCpf}</div>
         </div>
         <hr />
         <div style="margin-top: 1rem; font-style: italic;">* Matrícula, Currículo e Histórico Acadêmico do candidato estão anexados neste email.</div>
