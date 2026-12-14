@@ -1,6 +1,6 @@
-import { MailProvider, MailProviderKeys, mailProviders } from "@hyoretsu/providers";
 import { Module } from "@nestjs/common";
 
+import { AuthModule } from "@modules/auth/auth.module";
 import { PrismaService } from "@database/prisma.service";
 
 import NewsController from "./infra/http/news.controller";
@@ -10,6 +10,7 @@ import CreateNews from "./services/CreateNews.service";
 import ListNews from "./services/ListNews.service";
 
 @Module({
+  imports: [AuthModule],
   controllers: [NewsController],
   providers: [
     PrismaService,

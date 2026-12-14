@@ -13,7 +13,12 @@ export class AdminAuthGuard implements CanActivate {
     try {
       const token = authHeader.split(" ")[1];
       const decoded = Buffer.from(token, "base64").toString("utf-8");
-      const [username, password] = decoded.split(":");
+      const sepIndex = decoded.indexOf(":");
+      if (sepIndex === -1) {
+        throw new UnauthorizedException("Cabeçalho de autorização inválido");
+      }
+      const username = decoded.slice(0, sepIndex);
+      const password = decoded.slice(sepIndex + 1);
 
       const usersEnv = process.env.SWAGGER_USERS || "[]";
       const usersList = JSON.parse(usersEnv) as string[][];
@@ -26,6 +31,9 @@ export class AdminAuthGuard implements CanActivate {
 
       return true;
     } catch (err) {
+      if (err instanceof UnauthorizedException) {
+        throw err;
+      }
       throw new UnauthorizedException("Falha na autenticação");
     }
   }
