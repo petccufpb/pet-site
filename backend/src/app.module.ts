@@ -2,8 +2,6 @@ import { CacheInterceptor, CacheModule } from "@nestjs/cache-manager";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { APP_INTERCEPTOR } from "@nestjs/core";
-import { redisStore } from "cache-manager-redis-yet";
-import type { RedisClientOptions } from "redis";
 
 import { AuthModule } from "@modules/auth/auth.module";
 import { MembersModule } from "@modules/members/members.module";
@@ -11,23 +9,15 @@ import NewsModule from "@modules/news/news.module";
 import ProjectsModule from "@modules/projects/projects.module";
 
 import { MiscController } from "./controllers/misc.controller";
+import { CacheInvalidationInterceptor } from "./interceptors/CacheInvalidation.interceptor";
 
 @Module({
   imports: [
-    CacheModule.registerAsync<any>({
-      useFactory: async () => {
-        if (!process.env.REDIS_URL) {
-          return {
-            ttl: 5 * 60 * 1000, // 5 minutes
-          };
-        }
-        return {
-          store: await redisStore({
-            url: process.env.REDIS_URL,
-            ttl: 5 * 60 * 1000, // 5 minutes
-          }),
-        };
-      },
+    // Cache em memória com TTL de 5 minutos. O `ttl` precisa ficar no topo das opções: o
+    // @nestjs/cache-manager 3.x só lê `ttl` e `stores` daqui, então um `store` (como o antigo
+    // redisStore) era ignorado e as entradas ficavam sem expiração até o próximo redeploy.
+    CacheModule.register({
+      ttl: 5 * 60 * 1000, // 5 minutes
     }),
     ConfigModule.forRoot({
       envFilePath: [
@@ -48,6 +38,11 @@ import { MiscController } from "./controllers/misc.controller";
           {
             provide: APP_INTERCEPTOR,
             useClass: CacheInterceptor,
+          },
+          // Esvazia o cache após qualquer escrita bem-sucedida
+          {
+            provide: APP_INTERCEPTOR,
+            useClass: CacheInvalidationInterceptor,
           },
         ]),
   ],
