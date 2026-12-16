@@ -43,7 +43,7 @@ export default class CreateEventDTO implements Partial<ProjectEvent> {
 
   @IsOptional()
   @IsNumber()
-  @Min(1)
+  @Min(0)
   extraCapacity?: number;
 
   @IsOptional()
