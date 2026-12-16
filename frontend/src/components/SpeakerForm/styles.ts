@@ -45,7 +45,8 @@ export const InputContainer = styled.div`
     color: #e5e7eb;
   }
 
-  input {
+  input,
+  textarea {
     border: none;
     border-radius: 0.5rem;
     padding: 0.65rem 1rem;
@@ -54,10 +55,21 @@ export const InputContainer = styled.div`
     font-size: 0.95rem;
     width: 100%;
     box-sizing: border-box;
+    font-family: inherit;
+    line-height: 1.4;
 
     &:focus {
       outline: 2px solid ${({ theme }) => theme.colors["fifth-blue"]};
     }
+  }
+
+  /* Campos de texto que crescem conforme o conteúdo (ver AutoGrowTextarea) */
+  textarea {
+    display: block;
+    resize: none;
+    overflow: hidden;
+    min-height: 2.6rem;
+    overflow-wrap: anywhere;
   }
 
   span {

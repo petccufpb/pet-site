@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { HiOutlineCheckBadge } from "react-icons/hi2";
 import { z } from "zod";
@@ -50,6 +50,17 @@ const speakerSchema = z.object({
 
 type SpeakerFormData = z.infer<typeof speakerSchema>;
 
+/** Ajusta a altura do textarea ao conteúdo */
+const autoResize = (element: HTMLTextAreaElement) => {
+  element.style.height = "auto";
+  element.style.height = `${element.scrollHeight}px`;
+};
+
+/** Os campos são de uma linha só: Enter não deve inserir quebra de linha */
+const blockEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+  if (event.key === "Enter") event.preventDefault();
+};
+
 const fileToBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -80,7 +91,14 @@ export function SpeakerForm({ onCreated, speaker, onSaved, onCancel }: SpeakerFo
     setStatus(null);
   }, [speaker, reset]);
 
+  const areaRef = useRef<HTMLDivElement>(null);
+  const [watchedName, watchedAbout] = watch(["name", "about"]);
   const rawPhotoInput = watch("photoId") || "";
+
+  // Reajusta a altura quando o valor muda por fora do teclado (ex.: reset ao editar outro palestrante)
+  useEffect(() => {
+    areaRef.current?.querySelectorAll("textarea").forEach(autoResize);
+  }, [watchedName, watchedAbout, rawPhotoInput, speaker]);
   const cleanedId = extractDriveId(rawPhotoInput);
   const drivePreviewUrl = cleanedId
     ? `https://lh3.googleusercontent.com/d/${encodeURIComponent(cleanedId)}`
@@ -140,22 +158,37 @@ export function SpeakerForm({ onCreated, speaker, onSaved, onCancel }: SpeakerFo
 
   return (
     <AreaContainer>
-      <Area>
+      <Area ref={areaRef}>
         <InputContainer>
           <h3>Nome do palestrante</h3>
-          <input placeholder="Ex.: Luiz Silva" {...register("name")} />
+          <textarea
+            rows={1}
+            placeholder="Ex.: Luiz Silva"
+            onKeyDown={blockEnter}
+            {...register("name", { onChange: e => autoResize(e.target) })}
+          />
           {errors.name && <span>{errors.name.message}</span>}
         </InputContainer>
 
         <InputContainer>
           <h3>Sobre</h3>
-          <input placeholder="Breve descrição" {...register("about")} />
+          <textarea
+            rows={1}
+            placeholder="Breve descrição"
+            onKeyDown={blockEnter}
+            {...register("about", { onChange: e => autoResize(e.target) })}
+          />
           {errors.about && <span>{errors.about.message}</span>}
         </InputContainer>
 
         <InputContainer>
           <h3>ID ou Link da foto no Google Drive</h3>
-          <input placeholder="Cole o ID ou o link do Google Drive" {...register("photoId")} />
+          <textarea
+            rows={1}
+            placeholder="Cole o ID ou o link do Google Drive"
+            onKeyDown={blockEnter}
+            {...register("photoId", { onChange: e => autoResize(e.target) })}
+          />
           {errors.photoId && <span>{errors.photoId.message}</span>}
         </InputContainer>
 
