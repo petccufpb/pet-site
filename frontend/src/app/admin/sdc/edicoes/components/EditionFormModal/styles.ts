@@ -229,9 +229,9 @@ export const ModalFooter = styled.div`
 `;
 
 export const SubmitButton = styled.button<{ $loading?: boolean }>`
-  background: ${({ theme }) => theme.colors["fifth-blue"]};
+  background-color: ${({ theme }) => `${theme.colors["base-green"]}33`};
   color: white;
-  border: none;
+  border: 1px solid ${({ theme }) => theme.colors["base-green"]};
   border-radius: 8px;
   padding: 0.75rem 1.5rem;
   font-size: 0.95rem;
@@ -245,9 +245,9 @@ export const SubmitButton = styled.button<{ $loading?: boolean }>`
   font-family: ${({ theme }) => theme.fonts.regular};
 
   &:hover:not(:disabled) {
-    background: #0060c4;
+    background-color: ${({ theme }) => `${theme.colors["base-green"]}99`};
     transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(0, 114, 237, 0.35);
+    box-shadow: 0 4px 12px rgba(4, 211, 97, 0.25);
   }
 
   &:active:not(:disabled) {

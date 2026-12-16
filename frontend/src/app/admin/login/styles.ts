@@ -32,9 +32,7 @@ export const FormContainer = styled.form`
     text-align: center;
 
     svg {
-      color: ${({ theme }) => theme.colors["fifth-blue"]};
       margin-bottom: 1rem;
-      filter: drop-shadow(0 0 10px rgba(0, 114, 237, 0.5));
     }
 
     h1 {
@@ -97,9 +95,9 @@ export const FieldError = styled.span`
 `;
 
 export const SubmitButton = styled.button`
-  background: ${({ theme }) => theme.colors["fifth-blue"]};
+  background-color: ${({ theme }) => `${theme.colors["base-green"]}33`};
   color: white;
-  border: none;
+  border: 1px solid ${({ theme }) => theme.colors["base-green"]};
   border-radius: 8px;
   padding: 1rem;
   font-size: 1rem;
@@ -110,9 +108,9 @@ export const SubmitButton = styled.button`
   font-family: ${({ theme }) => theme.fonts.regular};
 
   &:hover:not(:disabled) {
-    background: #0060c4;
+    background-color: ${({ theme }) => `${theme.colors["base-green"]}99`};
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 114, 237, 0.3);
+    box-shadow: 0 4px 12px rgba(4, 211, 97, 0.25);
   }
 
   &:active:not(:disabled) {

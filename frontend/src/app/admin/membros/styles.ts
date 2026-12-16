@@ -48,11 +48,12 @@ export const PrimaryButton = styled.button`
   white-space: nowrap;
 
   color: #fff;
-  background: ${({ theme }) => theme.colors["fifth-blue"]};
+  background-color: ${({ theme }) => `${theme.colors["base-green"]}33`};
+  border: 1px solid ${({ theme }) => theme.colors["base-green"]};
   transition: background 200ms ease, transform 200ms ease;
 
   &:hover:not(:disabled) {
-    background: #0060c4;
+    background-color: ${({ theme }) => `${theme.colors["base-green"]}99`};
   }
 
   &:disabled {

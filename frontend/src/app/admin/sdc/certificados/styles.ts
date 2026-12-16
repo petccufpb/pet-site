@@ -155,7 +155,7 @@ export const Button = styled.button<{ primary?: boolean; variant?: "outline" | "
     variant === "success"
       ? theme.colors["base-green"]
       : primary
-      ? theme.colors["fifth-blue"]
+      ? `${theme.colors["base-green"]}33`
       : "rgba(255, 255, 255, 0.05)"};
   color: white;
   border: 1px solid
@@ -163,7 +163,7 @@ export const Button = styled.button<{ primary?: boolean; variant?: "outline" | "
       variant === "success"
         ? "transparent"
         : primary
-        ? "transparent"
+        ? theme.colors["base-green"]
         : theme.colors["line-white"]};
   border-radius: 8px;
   padding: 0.75rem 1.25rem;
@@ -178,14 +178,14 @@ export const Button = styled.button<{ primary?: boolean; variant?: "outline" | "
       variant === "success"
         ? "#03b854"
         : primary
-        ? "#0060c4"
+        ? `${theme.colors["base-green"]}99`
         : "rgba(255, 255, 255, 0.1)"};
     transform: translateY(-2px);
     box-shadow: ${({ primary, variant }) =>
       variant === "success"
         ? "0 4px 12px rgba(4, 211, 97, 0.3)"
         : primary
-        ? "0 4px 12px rgba(0, 114, 237, 0.3)"
+        ? "0 4px 12px rgba(4, 211, 97, 0.25)"
         : "none"};
   }
 

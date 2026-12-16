@@ -45,7 +45,7 @@ export const Button = styled.button<{ primary?: boolean; variant?: "outline" | "
     variant === "ghost"
       ? "transparent"
       : primary
-      ? theme.colors["fifth-blue"]
+      ? `${theme.colors["base-green"]}33`
       : "rgba(255, 255, 255, 0.05)"};
   color: white;
   border: 1px solid
@@ -53,7 +53,7 @@ export const Button = styled.button<{ primary?: boolean; variant?: "outline" | "
       variant === "ghost"
         ? "transparent"
         : primary
-        ? "transparent"
+        ? theme.colors["base-green"]
         : theme.colors["line-white"]};
   border-radius: 8px;
   padding: 0.7rem 1.25rem;
@@ -68,10 +68,10 @@ export const Button = styled.button<{ primary?: boolean; variant?: "outline" | "
       variant === "ghost"
         ? "rgba(255, 255, 255, 0.08)"
         : primary
-        ? "#0060c4"
+        ? `${theme.colors["base-green"]}99`
         : "rgba(255, 255, 255, 0.1)"};
     transform: translateY(-2px);
-    box-shadow: ${({ primary }) => (primary ? "0 4px 12px rgba(0, 114, 237, 0.3)" : "none")};
+    box-shadow: ${({ primary }) => (primary ? "0 4px 12px rgba(4, 211, 97, 0.25)" : "none")};
   }
 
   &:active {

@@ -6,7 +6,6 @@ export const Container = styled.div`
   display: flex;
   min-height: 100vh;
   width: 100%;
-  background: ${({ theme }) => theme.colors["fourth-black"]};
   color: ${({ theme }) => theme.colors["base-white"]};
   font-family: ${({ theme }) => theme.fonts.regular};
 `;
@@ -24,7 +23,8 @@ export const Sidebar = styled.aside<{ $collapsed: boolean; $open: boolean }>`
   height: 100vh;
   padding: 1.25rem 0.75rem;
 
-  background: ${({ theme }) => theme.colors["fifth-black"]};
+  background: rgba(9, 9, 11, 0.8);
+  backdrop-filter: blur(12px);
   border-right: 1px solid ${({ theme }) => theme.colors["line-white"]};
 
   transition: width 250ms ease, transform 250ms ease;
@@ -222,6 +222,13 @@ export const Content = styled.div<{ $collapsed: boolean }>`
   flex: 1;
   min-width: 0;
   min-height: 100vh;
+  margin-left: ${({ $collapsed }) => ($collapsed ? "5.25rem" : "16rem")};
+  transition: margin-left 250ms ease;
+
+  @media (max-width: 900px) {
+    margin-left: 0;
+  }
+
 `;
 
 export const Header = styled.header`
@@ -237,7 +244,7 @@ export const Header = styled.header`
 
   padding: 0.9rem 1.75rem;
 
-  background: rgba(9, 9, 11, 0.85);
+  background: rgba(0, 0, 18, 0.55);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid ${({ theme }) => theme.colors["line-white"]};
 `;
@@ -360,7 +367,7 @@ export const LogoutButton = styled(HeaderButton)`
   }
 `;
 
-export const Main = styled.main<{ $fullWidth?: boolean }>`
+export const Main = styled.div<{ $fullWidth?: boolean }>`
   flex: 1;
 
   width: 100%;

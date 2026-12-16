@@ -4,11 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { HiOutlineLockClosed } from "react-icons/hi2";
 import { z } from "zod";
 
 import { ApiError } from "@services/adminApi";
 import { loginAdmin } from "@services/adminAuth";
+
+import Logo from "@assets/images/logo.svg?svgr";
 
 import {
   Container,
@@ -81,7 +82,7 @@ export default function AdminLoginPage() {
     <Container>
       <FormContainer onSubmit={handleLogin} noValidate>
         <div className="header">
-          <HiOutlineLockClosed size={48} aria-hidden="true" />
+          <Logo alt="Logo PET Computação" width={96} />
           <h1>PET Computação</h1>
           <p>Acesso administrativo</p>
         </div>

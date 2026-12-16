@@ -303,12 +303,12 @@ export const FooterButton = styled.button<{ $variant?: "primary" }>`
   font-family: ${({ theme }) => theme.fonts.regular};
 
   color: ${({ $variant, theme }) => ($variant === "primary" ? "#fff" : theme.colors["base-white"])};
-  background: ${({ $variant }) => ($variant === "primary" ? "#0072ED" : "transparent")};
+  background: ${({ $variant, theme }) => ($variant === "primary" ? `${theme.colors["base-green"]}33` : "transparent")};
   border: 1px solid
-    ${({ $variant, theme }) => ($variant === "primary" ? "transparent" : theme.colors["line-white"])};
+    ${({ $variant, theme }) => ($variant === "primary" ? theme.colors["base-green"] : theme.colors["line-white"])};
 
   &:hover:not(:disabled) {
-    background: ${({ $variant }) => ($variant === "primary" ? "#0060c4" : "rgba(255, 255, 255, 0.08)")};
+    background: ${({ $variant, theme }) => ($variant === "primary" ? `${theme.colors["base-green"]}99` : "rgba(255, 255, 255, 0.08)")};
   }
 
   &:disabled {

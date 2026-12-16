@@ -285,9 +285,9 @@ export const CancelButton = styled.button`
 `;
 
 export const SubmitButton = styled.button<{ $loading?: boolean }>`
-  background: ${({ theme }) => theme.colors["fifth-blue"]};
+  background-color: ${({ theme }) => `${theme.colors["base-green"]}33`};
   color: white;
-  border: none;
+  border: 1px solid ${({ theme }) => theme.colors["base-green"]};
   border-radius: 8px;
   padding: 0.65rem 1.4rem;
   font-size: 0.9rem;
@@ -299,9 +299,9 @@ export const SubmitButton = styled.button<{ $loading?: boolean }>`
   gap: 0.5rem;
 
   &:hover {
-    background: #0060c4;
+    background-color: ${({ theme }) => `${theme.colors["base-green"]}99`};
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 114, 237, 0.35);
+    box-shadow: 0 4px 12px rgba(4, 211, 97, 0.25);
   }
 
   &:disabled {

@@ -129,14 +129,13 @@ export const HeaderButton = styled.button<{ $variant?: "danger" | "ghost" | "pri
         `;
       case "primary":
         return `
-          background: ${theme.colors["fifth-blue"]};
+          background: ${theme.colors["base-green"]}33;
           color: #ffffff;
-          border: 1px solid transparent;
-          box-shadow: 0 4px 12px rgba(0, 114, 237, 0.3);
+          border: 1px solid ${theme.colors["base-green"]};
           &:hover {
-            background: #0060c4;
+            background: ${theme.colors["base-green"]}99;
             transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(0, 114, 237, 0.45);
+            box-shadow: 0 6px 18px rgba(4, 211, 97, 0.25);
           }
         `;
       default:

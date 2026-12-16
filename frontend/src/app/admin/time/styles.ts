@@ -39,9 +39,9 @@ export const Button = styled.button<{ primary?: boolean }>`
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: ${({ theme, primary }) => (primary ? theme.colors["fifth-blue"] : "rgba(255, 255, 255, 0.05)")};
+  background: ${({ theme, primary }) => (primary ? `${theme.colors["base-green"]}33` : "rgba(255, 255, 255, 0.05)")};
   color: white;
-  border: 1px solid ${({ theme, primary }) => (primary ? "transparent" : theme.colors["line-white"])};
+  border: 1px solid ${({ theme, primary }) => (primary ? theme.colors["base-green"] : theme.colors["line-white"])};
   border-radius: 8px;
   padding: 0.75rem 1.25rem;
   font-size: 0.95rem;
@@ -51,9 +51,9 @@ export const Button = styled.button<{ primary?: boolean }>`
   font-family: ${({ theme }) => theme.fonts.regular};
 
   &:hover {
-    background: ${({ theme, primary }) => (primary ? "#0060c4" : "rgba(255, 255, 255, 0.1)")};
+    background: ${({ theme, primary }) => (primary ? `${theme.colors["base-green"]}99` : "rgba(255, 255, 255, 0.1)")};
     transform: translateY(-2px);
-    box-shadow: ${({ primary }) => (primary ? "0 4px 12px rgba(0, 114, 237, 0.3)" : "none")};
+    box-shadow: ${({ primary }) => (primary ? "0 4px 12px rgba(4, 211, 97, 0.25)" : "none")};
   }
 
   &:active {
