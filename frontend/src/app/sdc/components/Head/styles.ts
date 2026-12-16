@@ -3,7 +3,7 @@
 import Link from "next/link";
 import styled from "styled-components";
 
-export const HeadContainer = styled.div`
+export const HeadContainer = styled.div<{ $compact?: boolean }>`
   font-family: ${({ theme }) => theme.fonts.sdc};
   display: grid;
 
@@ -13,7 +13,7 @@ export const HeadContainer = styled.div`
   width: 100%;
   border-top: solid 0.5px ${({ theme }) => theme.colors["third-grey"]};
   border-bottom: solid 1px ${({ theme }) => theme.colors["third-grey"]};
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: ${({ $compact }) => ($compact ? "1fr" : "1fr 1fr")};
 
   margin: 2rem 0;
 
