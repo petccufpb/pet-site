@@ -14,6 +14,7 @@ import { Actions, Dialog, Field, Overlay } from "./styles";
 const courses = [
   { value: "cc", label: "Ciência da Computação" },
   { value: "ec", label: "Engenharia da Computação" },
+  { value: "er", label: "Engenharia de Robôs" },
   { value: "cdia", label: "Ciência de Dados" },
   { value: "ext", label: "Externo" },
   { value: "outro", label: "Outro" },
