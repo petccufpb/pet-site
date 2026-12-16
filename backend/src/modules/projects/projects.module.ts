@@ -30,6 +30,7 @@ import ListSpeakers from "./services/ListSpeakers.service";
 import SearchParticipants from "./services/SearchParticipants.service";
 import UpdateEdition from "./services/UpdateEdition.service";
 import UpdateEvent from "./services/UpdateEvent.service";
+import UpdateSpeaker from "./services/UpdateSpeaker.service";
 import ValidateCertificate from "./services/ValidateCertificate.service";
 
 const DEFAULT_MAIL_DRIVER: MailProviderKeys = "gmail";
@@ -120,6 +121,7 @@ function resolveMailDriver(): MailProviderKeys {
       SearchParticipants,
       UpdateEdition,
       UpdateEvent,
+      UpdateSpeaker,
       ValidateCertificate,
     ],
   ],

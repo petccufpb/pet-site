@@ -1,23 +1,29 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { HiOutlineCheckBadge } from "react-icons/hi2";
 import { z } from "zod";
 
 import { ImageUpload } from "@components/ImageUpload";
 import api from "@services/api";
+import { getDirectImageLink } from "@utils/googleDrive";
 
 import {
   Area,
   AreaContainer,
+  CancelButton,
   InputContainer,
   SendButton,
 } from "./styles";
 
 export interface SpeakerFormProps {
   onCreated?: () => void;
+  /** Quando informado, o formulário edita este palestrante em vez de cadastrar um novo */
+  speaker?: { id: string; name: string; about?: string | null; photoUrl?: string | null } | null;
+  onSaved?: () => void;
+  onCancel?: () => void;
 }
 
 const extractDriveId = (input: string) => {
@@ -52,7 +58,8 @@ const fileToBase64 = (file: File): Promise<string> =>
     reader.onerror = error => reject(error);
   });
 
-export function SpeakerForm({ onCreated }: SpeakerFormProps) {
+export function SpeakerForm({ onCreated, speaker, onSaved, onCancel }: SpeakerFormProps) {
+  const isEditing = !!speaker;
   const [speakerPhoto, setSpeakerPhoto] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -67,11 +74,18 @@ export function SpeakerForm({ onCreated }: SpeakerFormProps) {
     defaultValues: { name: "", about: "", photoId: "" },
   });
 
+  useEffect(() => {
+    reset({ name: speaker?.name ?? "", about: speaker?.about ?? "", photoId: "" });
+    setSpeakerPhoto(null);
+    setStatus(null);
+  }, [speaker, reset]);
+
   const rawPhotoInput = watch("photoId") || "";
   const cleanedId = extractDriveId(rawPhotoInput);
   const drivePreviewUrl = cleanedId
     ? `https://lh3.googleusercontent.com/d/${encodeURIComponent(cleanedId)}`
     : null;
+  const currentPhotoUrl = isEditing ? getDirectImageLink(speaker?.photoUrl) || null : null;
 
   const onSubmit = async (data: SpeakerFormData) => {
     try {
@@ -89,6 +103,20 @@ export function SpeakerForm({ onCreated }: SpeakerFormProps) {
         }
       }
 
+      if (speaker) {
+        // Sem nova foto, mantém a atual (não envia photoUrl)
+        await api.patch(`/projects/speakers/${speaker.id}`, {
+          name: data.name,
+          about: data.about || null,
+          ...(photoUrl && { photoUrl }),
+        });
+
+        setSpeakerPhoto(null);
+        setStatus({ type: "success", message: "Palestrante atualizado com sucesso." });
+        onSaved?.();
+        return;
+      }
+
       await api.post("/projects/speakers", {
         name: data.name,
         about: data.about || null,
@@ -101,7 +129,10 @@ export function SpeakerForm({ onCreated }: SpeakerFormProps) {
       onCreated?.();
     } catch (error) {
       console.error(error);
-      setStatus({ type: "error", message: "Não foi possível cadastrar o palestrante." });
+      setStatus({
+        type: "error",
+        message: isEditing ? "Não foi possível atualizar o palestrante." : "Não foi possível cadastrar o palestrante.",
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -132,7 +163,7 @@ export function SpeakerForm({ onCreated }: SpeakerFormProps) {
           <ImageUpload
             value={speakerPhoto}
             onChange={setSpeakerPhoto}
-            externalPreviewUrl={drivePreviewUrl}
+            externalPreviewUrl={drivePreviewUrl ?? currentPhotoUrl}
             label="Foto do palestrante (preview)"
           />
         </InputContainer>
@@ -141,9 +172,23 @@ export function SpeakerForm({ onCreated }: SpeakerFormProps) {
       {status && <div style={{ color: status.type === "success" ? "#4ade80" : "#f87171" }}>{status.message}</div>}
 
       <SendButton type="button" onClick={handleSubmit(onSubmit)} disabled={isSubmitting}>
-        <span>{isSubmitting ? "Cadastrando..." : "Cadastrar Palestrante"}</span>
+        <span>
+          {isSubmitting
+            ? isEditing
+              ? "Salvando..."
+              : "Cadastrando..."
+            : isEditing
+              ? "Salvar Alterações"
+              : "Cadastrar Palestrante"}
+        </span>
         <HiOutlineCheckBadge size="1.1em" />
       </SendButton>
+
+      {isEditing && onCancel && (
+        <CancelButton type="button" onClick={onCancel} disabled={isSubmitting}>
+          <span>Cancelar edição</span>
+        </CancelButton>
+      )}
     </AreaContainer>
   );
 }

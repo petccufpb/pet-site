@@ -102,9 +102,10 @@ export const SpeakerGrid = styled.div`
   gap: 1.25rem;
 `;
 
-export const SpeakerCard = styled.div`
+export const SpeakerCard = styled.div<{ $active?: boolean }>`
+  position: relative;
   background: rgba(0, 0, 18, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid ${({ $active }) => ($active ? "rgba(115, 229, 226, 0.6)" : "rgba(255, 255, 255, 0.08)")};
   border-radius: 10px;
   padding: 1.25rem;
   display: flex;
@@ -187,3 +188,28 @@ export const LoadingState = styled.div`
   color: ${({ theme }) => theme.colors["third-blue"]};
 `;
 
+
+export const EditButton = styled.button`
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  color: ${({ theme }) => theme.colors["base-white"]};
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid ${({ theme }) => theme.colors["line-white"]};
+  transition: background 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: ${({ theme }) => theme.colors["third-blue"]};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors["third-blue"]};
+    outline-offset: 2px;
+  }
+`;

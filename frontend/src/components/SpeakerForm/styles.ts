@@ -97,3 +97,12 @@ export const SendButton = styled(Button)`
     background-color: ${({ theme }) => `${theme.colors["base-green"]}60`};
   }
 `;
+
+export const CancelButton = styled(SendButton)`
+  background-color: rgba(255, 255, 255, 0.06);
+  outline-color: rgba(255, 255, 255, 0.3);
+
+  &:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+`;

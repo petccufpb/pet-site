@@ -22,6 +22,7 @@ import CreateParticipantDTO from "@modules/projects/dtos/CreateParticipant.dto";
 import CreateParticipationDTO from "@modules/projects/dtos/CreateParticipation.dto";
 import CreateProjectDTO from "@modules/projects/dtos/CreateProject.dto";
 import CreateSpeakerDTO from "@modules/projects/dtos/CreateSpeaker.dto";
+import UpdateSpeakerDTO from "@modules/projects/dtos/UpdateSpeaker.dto";
 import FindParticipantDTO from "@modules/projects/dtos/FindParticipant.dto";
 import ListCertificatesDTO from "@modules/projects/dtos/ListCertificates.dto";
 import SearchParticipantsDTO from "@modules/projects/dtos/SearchParticipants.dto";
@@ -42,6 +43,7 @@ import DeleteEdition from "@modules/projects/services/DeleteEdition.service";
 import DeleteParticipation from "@modules/projects/services/DeleteParticipation.service";
 import UpdateEdition from "@modules/projects/services/UpdateEdition.service";
 import UpdateEvent from "@modules/projects/services/UpdateEvent.service";
+import UpdateSpeaker from "@modules/projects/services/UpdateSpeaker.service";
 import FindLatestEdition from "@modules/projects/services/FindLatestEdition.service";
 import FindParticipant from "@modules/projects/services/FindParticipant.service";
 import ListAttendees, { ListAttendeesResponse } from "@modules/projects/services/ListAttendees.service";
@@ -82,6 +84,7 @@ export default class ProjectsController {
     private listSpeakers: ListSpeakers,
     private updateEdition: UpdateEdition,
     private updateEvent: UpdateEvent,
+    private updateSpeaker: UpdateSpeaker,
     private searchParticipants: SearchParticipants,
     private validateCertificate: ValidateCertificate,
   ) {}
@@ -368,5 +371,11 @@ export default class ProjectsController {
   @Get("speakers")
   async getProjectsSpeakers(): Promise<ProjectSpeaker[]> {
     return this.listSpeakers.execute();
+  }
+
+  @Patch("speakers/:id")
+  @UseGuards(AdminGuard)
+  async patchProjectsSpeakers(@Param("id") id: string, @Body() body: UpdateSpeakerDTO): Promise<ProjectSpeaker> {
+    return this.updateSpeaker.execute(id, body);
   }
 }

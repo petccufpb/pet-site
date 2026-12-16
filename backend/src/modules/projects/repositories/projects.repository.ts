@@ -17,6 +17,7 @@ import CreateParticipantDTO from "../dtos/CreateParticipant.dto";
 import CreateParticipationDTO from "../dtos/CreateParticipation.dto";
 import CreateProjectDTO from "../dtos/CreateProject.dto";
 import CreateSpeakerDTO from "../dtos/CreateSpeaker.dto";
+import UpdateSpeakerDTO from "../dtos/UpdateSpeaker.dto";
 import UpdateEditionDTO from "../dtos/UpdateEdition.dto";
 import UpdateEventDTO from "../dtos/UpdateEvent.dto";
 import type FindEventParticipationsByEditionDTO from "../dtos/FindEventParticipationsByEdition.dto";
@@ -142,6 +143,7 @@ export default abstract class ProjectsRepository {
   abstract findProjectByTitle(title: string): Promise<Project | null>;
   abstract findSpeakerById(id: string): Promise<ProjectSpeaker | null>;
   abstract findSpeakers(): Promise<ProjectSpeaker[]>;
+  abstract updateSpeaker(id: string, data: UpdateSpeakerDTO): Promise<ProjectSpeaker>;
   abstract searchParticipants(data: SearchParticipantsQuery): Promise<ProjectParticipant[]>;
   abstract updateEdition(id: string, data: UpdateEditionDTO): Promise<ProjectEdition>;
   abstract updateEvent(id: string, data: UpdateEventDTO): Promise<ProjectEvent>;

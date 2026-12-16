@@ -17,6 +17,7 @@ import CreateEventDTO from "@modules/projects/dtos/CreateEvent.dto";
 import CreateParticipantDTO from "@modules/projects/dtos/CreateParticipant.dto";
 import CreateProjectDTO from "@modules/projects/dtos/CreateProject.dto";
 import CreateSpeakerDTO from "@modules/projects/dtos/CreateSpeaker.dto";
+import UpdateSpeakerDTO from "@modules/projects/dtos/UpdateSpeaker.dto";
 import type FindEventParticipationsByEditionDTO from "@modules/projects/dtos/FindEventParticipationsByEdition.dto";
 import FindExistingParticipantDTO from "@modules/projects/dtos/FindExistingParticipant.dto";
 import UpdateEditionDTO from "@modules/projects/dtos/UpdateEdition.dto";
@@ -506,6 +507,19 @@ export default class PrismaProjectsRepository implements ProjectsRepository {
     });
 
     return speakers;
+  }
+
+  public async updateSpeaker(id: string, data: UpdateSpeakerDTO): Promise<ProjectSpeaker> {
+    const speaker = await this.prisma.projectSpeaker.update({
+      data: {
+        ...(data.name && { name: data.name }),
+        ...(data.about !== undefined && { about: data.about || null }),
+        ...(data.photoUrl !== undefined && { photoUrl: data.photoUrl }),
+      },
+      where: { id },
+    });
+
+    return speaker;
   }
 
   public async searchParticipants({

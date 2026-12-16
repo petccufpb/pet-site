@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { HiOutlineMicrophone, HiOutlineUserGroup } from "react-icons/hi";
+import { HiOutlineMicrophone, HiOutlinePencil, HiOutlineUserGroup } from "react-icons/hi";
 import { SpeakerForm } from "@components/SpeakerForm";
 import api from "@services/api";
 import { getDirectImageLink } from "@utils/googleDrive";
@@ -15,6 +15,7 @@ import {
   SearchInput,
   SpeakerGrid,
   SpeakerCard,
+  EditButton,
   AvatarBox,
   SpeakerMeta,
   EmptyState,
@@ -33,6 +34,7 @@ export default function AdminPalestrantesPage() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
   const [refreshKey, setRefreshKey] = useState<number>(0);
+  const [editing, setEditing] = useState<Speaker | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -84,9 +86,17 @@ export default function AdminPalestrantesPage() {
         <Card>
           <h2>
             <HiOutlineMicrophone />
-            Novo Palestrante
+            {editing ? `Editar Palestrante` : "Novo Palestrante"}
           </h2>
-          <SpeakerForm onCreated={() => setRefreshKey(k => k + 1)} />
+          <SpeakerForm
+            speaker={editing}
+            onCreated={() => setRefreshKey(k => k + 1)}
+            onSaved={() => {
+              setEditing(null);
+              setRefreshKey(k => k + 1);
+            }}
+            onCancel={() => setEditing(null)}
+          />
         </Card>
 
         <Card>
@@ -115,7 +125,7 @@ export default function AdminPalestrantesPage() {
               {filteredSpeakers.map(speaker => {
                 const photoSrc = getDirectImageLink(speaker.photoUrl);
                 return (
-                  <SpeakerCard key={speaker.id}>
+                  <SpeakerCard key={speaker.id} $active={editing?.id === speaker.id}>
                     <AvatarBox>
                       {photoSrc ? (
                         <img
@@ -136,6 +146,14 @@ export default function AdminPalestrantesPage() {
                         {speaker.about || "Sem descrição informada."}
                       </p>
                     </SpeakerMeta>
+                    <EditButton
+                      type="button"
+                      onClick={() => setEditing(speaker)}
+                      aria-label={`Editar ${speaker.name}`}
+                      title="Editar palestrante"
+                    >
+                      <HiOutlinePencil />
+                    </EditButton>
                   </SpeakerCard>
                 );
               })}

@@ -17,6 +17,7 @@ import CreateEventDTO from "@modules/projects/dtos/CreateEvent.dto";
 import CreateParticipantDTO from "@modules/projects/dtos/CreateParticipant.dto";
 import CreateProjectDTO from "@modules/projects/dtos/CreateProject.dto";
 import CreateSpeakerDTO from "@modules/projects/dtos/CreateSpeaker.dto";
+import UpdateSpeakerDTO from "@modules/projects/dtos/UpdateSpeaker.dto";
 import type FindEventParticipationsByEditionDTO from "@modules/projects/dtos/FindEventParticipationsByEdition.dto";
 import FindExistingParticipantDTO from "@modules/projects/dtos/FindExistingParticipant.dto";
 import UpdateEditionDTO from "@modules/projects/dtos/UpdateEdition.dto";
@@ -517,6 +518,22 @@ export default class FakeProjectsRepository implements ProjectsRepository {
 
   public async findSpeakers(): Promise<ProjectSpeaker[]> {
     return [...this.speakers].sort((left, right) => left.name.localeCompare(right.name));
+  }
+
+  public async updateSpeaker(id: string, data: UpdateSpeakerDTO): Promise<ProjectSpeaker> {
+    const speaker = this.speakers.find(s => s.id === id);
+    if (!speaker) {
+      throw new Error("Speaker not found");
+    }
+
+    Object.assign(speaker, {
+      ...(data.name && { name: data.name }),
+      ...(data.about !== undefined && { about: data.about || null }),
+      ...(data.photoUrl !== undefined && { photoUrl: data.photoUrl }),
+      updatedAt: new Date(),
+    });
+
+    return speaker;
   }
 
   public async searchParticipants({
