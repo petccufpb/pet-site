@@ -10,6 +10,7 @@ import {
   HiOutlineGlobeAlt,
   HiOutlineExternalLink,
   HiOutlinePencilAlt,
+  HiOutlineTrash,
 } from "react-icons/hi";
 import { SDCEvent, SDCSpeaker } from "sdc-admin";
 
@@ -28,12 +29,14 @@ import {
   CopyIdButton,
   ActionButtonGroup,
   EditButton,
+  DeleteButton,
 } from "./styles";
 
 interface EventCardProps {
   event: SDCEvent;
   speaker?: SDCSpeaker;
   onEdit?: (event: SDCEvent) => void;
+  onDelete?: (event: SDCEvent) => void;
 }
 
 function formatTimeOnly(isoString: string): string {
@@ -46,7 +49,7 @@ function formatTimeOnly(isoString: string): string {
   }
 }
 
-export function EventCard({ event, speaker, onEdit }: EventCardProps) {
+export function EventCard({ event, speaker, onEdit, onDelete }: EventCardProps) {
   const [copied, setCopied] = useState<boolean>(false);
 
   const effectiveSpeaker = event.speaker || speaker;
@@ -148,6 +151,13 @@ export function EventCard({ event, speaker, onEdit }: EventCardProps) {
               <HiOutlinePencilAlt size={14} />
               Editar
             </EditButton>
+          )}
+
+          {onDelete && (
+            <DeleteButton type="button" onClick={() => onDelete(event)} title="Excluir esta atividade">
+              <HiOutlineTrash size={14} />
+              Excluir
+            </DeleteButton>
           )}
 
           <CopyIdButton onClick={handleCopyId} title="Copiar ID deste evento para testes (Dev 4 / Dev 5)">

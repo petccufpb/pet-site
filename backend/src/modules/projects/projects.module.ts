@@ -18,6 +18,7 @@ import CreateParticipation from "./services/CreateParticipation.service";
 import CreateProject from "./services/CreateProject.service";
 import CreateSpeaker from "./services/CreateSpeaker.service";
 import DeleteEdition from "./services/DeleteEdition.service";
+import DeleteEvent from "./services/DeleteEvent.service";
 import DeleteParticipation from "./services/DeleteParticipation.service";
 import FindLatestEdition from "./services/FindLatestEdition.service";
 import FindParticipant from "./services/FindParticipant.service";
@@ -109,6 +110,7 @@ function resolveMailDriver(): MailProviderKeys {
       CreateProject,
       CreateSpeaker,
       DeleteEdition,
+      DeleteEvent,
       DeleteParticipation,
       FindLatestEdition,
       FindParticipant,

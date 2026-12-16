@@ -225,6 +225,13 @@ export default class FakeProjectsRepository implements ProjectsRepository {
     this.participations.splice(participationIndex);
   }
 
+  public async deleteEvent(id: string): Promise<void> {
+    this.certificates = this.certificates.filter(c => c.eventId !== id);
+    this.attendances = this.attendances.filter(a => a.eventId !== id);
+    this.participations = this.participations.filter(p => p.eventId !== id);
+    this.events = this.events.filter(e => e.id !== id);
+  }
+
   public async deleteEdition(id: string): Promise<void> {
     const eventIds = this.events.filter(e => e.editionId === id).map(e => e.id);
     this.certificates = this.certificates.filter(c => c.editionId !== id && (!c.eventId || !eventIds.includes(c.eventId)));

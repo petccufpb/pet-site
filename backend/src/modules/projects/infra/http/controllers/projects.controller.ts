@@ -40,6 +40,7 @@ import CreateParticipation from "@modules/projects/services/CreateParticipation.
 import CreateProject from "@modules/projects/services/CreateProject.service";
 import CreateSpeaker from "@modules/projects/services/CreateSpeaker.service";
 import DeleteEdition from "@modules/projects/services/DeleteEdition.service";
+import DeleteEvent from "@modules/projects/services/DeleteEvent.service";
 import DeleteParticipation from "@modules/projects/services/DeleteParticipation.service";
 import UpdateEdition from "@modules/projects/services/UpdateEdition.service";
 import UpdateEvent from "@modules/projects/services/UpdateEvent.service";
@@ -73,6 +74,7 @@ export default class ProjectsController {
     private createProject: CreateProject,
     private createSpeaker: CreateSpeaker,
     private deleteEdition: DeleteEdition,
+    private deleteEvent: DeleteEvent,
     private deleteParticipation: DeleteParticipation,
     private findLatestEdition: FindLatestEdition,
     private findParticipant: FindParticipant,
@@ -257,6 +259,12 @@ export default class ProjectsController {
     const event = await this.updateEvent.execute(id, body);
 
     return event;
+  }
+
+  @Delete("events/:id")
+  @UseGuards(AdminGuard)
+  async deleteProjectsEvents(@Param("id") id: string): Promise<void> {
+    await this.deleteEvent.execute(id);
   }
 
   @Patch("events/:id")

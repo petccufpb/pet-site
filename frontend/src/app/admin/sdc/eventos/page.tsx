@@ -7,6 +7,7 @@ import { useSDC } from "../../../../contexts/SDCContext";
 import { fetchEvents } from "@services/projects/eventsService";
 import { fetchSpeakers } from "@services/projects/speakersService";
 import { EventFormModal } from "./components/EventFormModal";
+import { DeleteEventModal } from "./components/DeleteEventModal";
 import { EditEventModal } from "./components/EditEventModal";
 import { EventCard } from "./components/EventCard";
 import { EventFilters } from "./components/EventFilters";
@@ -65,6 +66,7 @@ export default function SdcEventosPage() {
 
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [eventToEdit, setEventToEdit] = useState<SDCEvent | null>(null);
+  const [eventToDelete, setEventToDelete] = useState<SDCEvent | null>(null);
   const [selectedType, setSelectedType] = useState<string>("all");
   const [selectedWeekday, setSelectedWeekday] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -364,6 +366,7 @@ export default function SdcEventosPage() {
                   event={event}
                   speaker={event.speakerId ? speakersMap.get(event.speakerId) : undefined}
                   onEdit={(ev) => setEventToEdit(ev)}
+                  onDelete={(ev) => setEventToDelete(ev)}
                 />
               ))}
             </EventsGrid>
@@ -394,6 +397,17 @@ export default function SdcEventosPage() {
           loadData();
         }}
         editionDate={currentEdition?.date}
+      />
+
+      {/* Modal de Exclusão */}
+      <DeleteEventModal
+        isOpen={!!eventToDelete}
+        event={eventToDelete}
+        onClose={() => setEventToDelete(null)}
+        onSuccess={(deleted) => {
+          showToast(`Atividade "${deleted.name}" excluída com sucesso!`);
+          loadData();
+        }}
       />
 
       {/* Toast Feedback */}

@@ -206,6 +206,29 @@ export const ActionButtonGroup = styled.div`
   margin-left: auto;
 `;
 
+export const DeleteButton = styled.button`
+  background: rgba(206, 74, 74, 0.1);
+  border: 1px solid rgba(206, 74, 74, 0.3);
+  color: #ff8888;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: ${({ theme }) => theme.fonts.alt};
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  transition: all 0.2s;
+
+  &:hover {
+    background: rgba(206, 74, 74, 0.22);
+    border-color: rgba(206, 74, 74, 0.5);
+    color: white;
+    transform: translateY(-1px);
+  }
+`;
+
 export const EditButton = styled.button`
   background: rgba(115, 229, 226, 0.1);
   border: 1px solid rgba(115, 229, 226, 0.25);

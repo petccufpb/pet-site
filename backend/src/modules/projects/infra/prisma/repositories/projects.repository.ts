@@ -113,6 +113,17 @@ export default class PrismaProjectsRepository implements ProjectsRepository {
     });
   }
 
+  public async deleteEvent(id: string): Promise<void> {
+    // Remove os registros que dependem do evento (sem onDelete cascade no schema) e depois o evento
+    await this.prisma.$transaction([
+      this.prisma.projectCertificateTemplate.deleteMany({ where: { eventId: id } }),
+      this.prisma.projectCertificate.deleteMany({ where: { eventId: id } }),
+      this.prisma.projectAttendance.deleteMany({ where: { eventId: id } }),
+      this.prisma.projectParticipation.deleteMany({ where: { eventId: id } }),
+      this.prisma.projectEvent.delete({ where: { id } }),
+    ]);
+  }
+
   public async deleteEdition(id: string): Promise<void> {
     const events = await this.prisma.projectEvent.findMany({
       where: { editionId: id },

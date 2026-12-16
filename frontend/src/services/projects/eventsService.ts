@@ -73,3 +73,27 @@ export async function updateEvent(id: string, data: UpdateEventInput): Promise<S
   const response = await api.put<SDCEvent>(`/projects/events/${id}`, data);
   return response.data;
 }
+
+export async function deleteEvent(id: string): Promise<void> {
+  // No navegador (painel admin), usamos o /api/proxy para enviar o cookie HttpOnly de autenticação
+  if (typeof window !== "undefined") {
+    const response = await fetch(`/api/proxy/projects/events/${id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const error: any = new Error(
+        (Array.isArray(errorData.message) ? errorData.message.join(", ") : errorData.message) ||
+          "Erro ao excluir evento."
+      );
+      error.response = { data: errorData, status: response.status };
+      throw error;
+    }
+
+    return;
+  }
+
+  await api.delete(`/projects/events/${id}`);
+}
