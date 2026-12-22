@@ -5,6 +5,7 @@ import { CheckIcon } from "@phosphor-icons/react/dist/ssr";
 import { SDCEventData } from "sdc";
 import { SdcSchedule } from "../components/SdcSchedule";
 import ActivityList from "./components/ActivityList";
+import { ParticipationItem } from "./components/types";
 import { SealIcon } from "@phosphor-icons/react";
 
 // PARA TESTES
@@ -18,22 +19,41 @@ import { SealIcon } from "@phosphor-icons/react";
 //   return test;
 // }
 
-async function getAttendances(email: string) {
-  const att: SDCEventData[] = await (
-    await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/projects/participant/attendances?email=${email}&project=SDC`,
-      {
-        method: "GET",
-      },
-    )
-  ).json();
-  return att;
+async function fetchEvents(path: string, email: string): Promise<SDCEventData[]> {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/projects/participant/${path}?email=${encodeURIComponent(email)}&project=SDC`,
+      { method: "GET", cache: "no-store" },
+    );
+    if (!res.ok) return [];
+
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Junta as inscrições (minicursos) e as presenças do participante; quem tem presença aparece como "Presente" */
+async function getParticipation(email: string): Promise<ParticipationItem[]> {
+  const [attendances, enrollments] = await Promise.all([
+    fetchEvents("attendances", email),
+    fetchEvents("enrollments", email),
+  ]);
+
+  const items = new Map<string, ParticipationItem>();
+  for (const event of enrollments) items.set(event.id, { event, status: "enrolled" });
+  for (const event of attendances) items.set(event.id, { event, status: "attended" });
+
+  return [...items.values()].sort(
+    (a, b) => new Date(a.event.startTime).getTime() - new Date(b.event.startTime).getTime(),
+  );
 }
 
 function MinhaInscricao() {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState<string>("");
-  const [events, setEvents] = useState<SDCEventData[]>([]);
+  const [items, setItems] = useState<ParticipationItem[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [firstSubmitted, setFirstSubmitted] = useState(false);
 
@@ -43,7 +63,7 @@ function MinhaInscricao() {
   return (
     <>
       <Title>Minhas Inscrições</Title>
-      <Message>Digite seu email abaixo para encontrar todos os eventos no qual constou sua presença!</Message>
+      <Message>Digite seu email abaixo para ver os minicursos em que você está inscrito e os eventos em que constou sua presença!</Message>
       {!submitted ? (
         <Container>
           <InputContainer>
@@ -64,8 +84,7 @@ function MinhaInscricao() {
             onClick={async () => {
               setSubmitted(true);
               setFirstSubmitted(true);
-              const att = await getAttendances(email);
-              setEvents(att);
+              setItems(await getParticipation(email));
               setSubmitted(false);
             }}
           >
@@ -83,8 +102,8 @@ function MinhaInscricao() {
       )}
       {!submitted && firstSubmitted && (
         <>
-          {events.length != 0 ? (
-            <ActivityList events={events} />
+          {items.length != 0 ? (
+            <ActivityList items={items} />
           ) : (
             <Message>
               <i>Nenhum evento encontrado…</i>

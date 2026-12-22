@@ -23,6 +23,7 @@ import DeleteParticipation from "./services/DeleteParticipation.service";
 import FindLatestEdition from "./services/FindLatestEdition.service";
 import FindParticipant from "./services/FindParticipant.service";
 import ListAttendees from "./services/ListAttendees.service";
+import ListParticipantEnrollments from "./services/ListParticipantEnrollments.service";
 import ListCertificates from "./services/ListCertificates.service";
 import ListEditions from "./services/ListEditions.service";
 import ListEvents from "./services/ListEvents.service";
@@ -115,6 +116,7 @@ function resolveMailDriver(): MailProviderKeys {
       FindLatestEdition,
       FindParticipant,
       ListAttendees,
+      ListParticipantEnrollments,
       ListCertificates,
       ListEditions,
       ListEvents,

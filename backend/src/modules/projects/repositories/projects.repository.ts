@@ -140,6 +140,9 @@ export default abstract class ProjectsRepository {
   abstract findParticipation(data: FindParticipationDTO): Promise<ProjectParticipation | null>;
   abstract findParticipationsByEdition(editionId: string): Promise<ProjectParticipation[]>;
   abstract findParticipationsByEvent(eventId: string): Promise<ProjectParticipation[]>;
+  abstract findParticipationsByParticipant(
+    participantId: string,
+  ): Promise<(ProjectParticipation & { event: ProjectEvent | null })[]>;
   abstract findProjectById(id: string): Promise<Project | null>;
   abstract findProjectByTitle(title: string): Promise<Project | null>;
   abstract findSpeakerById(id: string): Promise<ProjectSpeaker | null>;

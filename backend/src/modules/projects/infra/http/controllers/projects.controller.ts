@@ -48,6 +48,7 @@ import UpdateSpeaker from "@modules/projects/services/UpdateSpeaker.service";
 import FindLatestEdition from "@modules/projects/services/FindLatestEdition.service";
 import FindParticipant from "@modules/projects/services/FindParticipant.service";
 import ListAttendees, { ListAttendeesResponse } from "@modules/projects/services/ListAttendees.service";
+import ListParticipantEnrollments from "@modules/projects/services/ListParticipantEnrollments.service";
 import ListCertificates from "@modules/projects/services/ListCertificates.service";
 import ListEditions from "@modules/projects/services/ListEditions.service";
 import ListEvents from "@modules/projects/services/ListEvents.service";
@@ -79,6 +80,7 @@ export default class ProjectsController {
     private findLatestEdition: FindLatestEdition,
     private findParticipant: FindParticipant,
     private listAttendees: ListAttendees,
+    private listParticipantEnrollments: ListParticipantEnrollments,
     private listCertificates: ListCertificates,
     private listEditions: ListEditions,
     private listEvents: ListEvents,
@@ -323,6 +325,21 @@ export default class ProjectsController {
     });
     const eventList = completeAttendances.attendances?.map(att => att.event).filter(evnt => !!evnt) ?? [];
     return eventList;
+  }
+
+  @Get("participant/enrollments")
+  async getParticipantEnrollments(
+    @QueryRequired("project")
+    projectTitle: string,
+    @QueryRequired("email")
+    email: string,
+  ): Promise<ProjectEvent[]> {
+    const participant = await this.findParticipant.execute({ email });
+    if (!participant) return [];
+
+    const edition = await this.findLatestEdition.execute({ projectTitle });
+
+    return this.listParticipantEnrollments.execute({ editionId: edition.id, participantId: participant.id });
   }
 
   @Post("participants")

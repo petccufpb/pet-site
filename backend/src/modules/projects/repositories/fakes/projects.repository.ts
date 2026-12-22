@@ -505,6 +505,17 @@ export default class FakeProjectsRepository implements ProjectsRepository {
     return participations;
   }
 
+  public async findParticipationsByParticipant(
+    participantId: string,
+  ): Promise<(ProjectParticipation & { event: ProjectEvent | null })[]> {
+    return this.participations
+      .filter(participation => participation.participantId === participantId && participation.eventId)
+      .map(participation => ({
+        ...participation,
+        event: this.events.find(event => event.id === participation.eventId) ?? null,
+      }));
+  }
+
   public async findProjectById(id: string): Promise<Project | null> {
     const project = this.projects.find(project => project.id === id) || null;
 

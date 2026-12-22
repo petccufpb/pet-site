@@ -488,6 +488,17 @@ export default class PrismaProjectsRepository implements ProjectsRepository {
     return participants;
   }
 
+  public async findParticipationsByParticipant(
+    participantId: string,
+  ): Promise<(ProjectParticipation & { event: ProjectEvent | null })[]> {
+    const participations = await this.prisma.projectParticipation.findMany({
+      where: { participantId, eventId: { not: null } },
+      include: { event: true },
+    });
+
+    return participations;
+  }
+
   public async findProjectById(id: string): Promise<Project | null> {
     const project = await this.prisma.project.findFirst({
       where: { id },

@@ -3,8 +3,9 @@ import { SDCEventData } from "sdc";
 import { SDCtr } from "./styles";
 import { InfoIcon } from "@phosphor-icons/react";
 import { Modal } from "@hyoretsu/react-components";
+import { ParticipationStatus } from "./types";
 
-function Activity({ data }: { data: SDCEventData }) {
+function Activity({ data, status }: { data: SDCEventData; status: ParticipationStatus }) {
   const [modalVisible, showModal] = useState(false);
 
   const time = new Date(data.startTime).toLocaleTimeString("pt-BR", {
@@ -36,7 +37,9 @@ function Activity({ data }: { data: SDCEventData }) {
         </th>
         <th>{date}</th>
         <th>{time}</th>
-        <th>{data.type && <b>{data.type === "minicurso" ? "Inscrito" : "Presente"}</b>}</th>
+        <th>
+          <b>{status === "attended" ? "Presente" : "Inscrito"}</b>
+        </th>
       </SDCtr>
       {modalVisible && (
         <Modal

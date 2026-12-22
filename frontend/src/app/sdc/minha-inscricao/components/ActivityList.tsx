@@ -1,9 +1,9 @@
 import React from "react";
 import Activity from "./Activity";
 import { ListContainer, Table } from "./styles";
-import { SDCEventData } from "sdc";
+import { ParticipationItem } from "./types";
 
-function ActivityList({ events }: { events: SDCEventData[] }) {
+function ActivityList({ items }: { items: ParticipationItem[] }) {
   return (
     <ListContainer>
       <Table>
@@ -14,8 +14,8 @@ function ActivityList({ events }: { events: SDCEventData[] }) {
             <th>Hora</th>
             <th>Participação</th>
           </tr>
-          {events.map(e => (
-            <Activity key={e.id} data={e} />
+          {items.map(({ event, status }) => (
+            <Activity key={event.id} data={event} status={status} />
           ))}
         </tbody>
       </Table>
