@@ -15,6 +15,7 @@ model Member {
     photoUrl    String?
     type        String?
     isActive    Boolean         @default(true)
+    deletedAt   DateTime?
     contactInfo MemberContact[]
     createdAt   DateTime        @default(now())
     updatedAt   DateTime        @default(now()) @updatedAt
@@ -58,6 +59,8 @@ model ProjectAttendance {
     event         ProjectEvent?      @relation(fields: [eventId], references: [id])
     createdAt     DateTime           @default(now())
     updatedAt     DateTime           @updatedAt
+
+    @@unique([participantId, eventId])
 }
 
 model ProjectCertificate {
