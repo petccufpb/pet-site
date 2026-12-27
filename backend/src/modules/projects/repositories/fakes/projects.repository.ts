@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import {
   Project,
   ProjectAttendance,
@@ -17,8 +17,11 @@ import CreateEventDTO from "@modules/projects/dtos/CreateEvent.dto";
 import CreateParticipantDTO from "@modules/projects/dtos/CreateParticipant.dto";
 import CreateProjectDTO from "@modules/projects/dtos/CreateProject.dto";
 import CreateSpeakerDTO from "@modules/projects/dtos/CreateSpeaker.dto";
+import UpdateSpeakerDTO from "@modules/projects/dtos/UpdateSpeaker.dto";
 import type FindEventParticipationsByEditionDTO from "@modules/projects/dtos/FindEventParticipationsByEdition.dto";
 import FindExistingParticipantDTO from "@modules/projects/dtos/FindExistingParticipant.dto";
+import UpdateEditionDTO from "@modules/projects/dtos/UpdateEdition.dto";
+import UpdateEventDTO from "@modules/projects/dtos/UpdateEvent.dto";
 import UpdateParticipantDTO from "@modules/projects/dtos/UpdateParticipant.dto";
 
 import ProjectsRepository, {
@@ -31,6 +34,7 @@ import ProjectsRepository, {
   CreateRepoParticipation,
   FindEditionDTO,
   FindExistingEventDTO,
+  SearchParticipantsQuery,
 } from "../projects.repository";
 
 @Injectable()
@@ -45,6 +49,13 @@ export default class FakeProjectsRepository implements ProjectsRepository {
   private speakers: ProjectSpeaker[] = [];
 
   public async createAttendance({ ...data }: CreateRepoAttendance): Promise<ProjectAttendance> {
+    const duplicate = this.attendances.some(
+      attendance => attendance.participantId === data.participantId && attendance.eventId === data.eventId,
+    );
+    if (duplicate) {
+      throw new HttpException("Você já marcou frequência", HttpStatus.CONFLICT);
+    }
+
     const attendance = {
       ...data,
       id: randomUUID(),
@@ -212,6 +223,22 @@ export default class FakeProjectsRepository implements ProjectsRepository {
     );
 
     this.participations.splice(participationIndex);
+  }
+
+  public async deleteEvent(id: string): Promise<void> {
+    this.certificates = this.certificates.filter(c => c.eventId !== id);
+    this.attendances = this.attendances.filter(a => a.eventId !== id);
+    this.participations = this.participations.filter(p => p.eventId !== id);
+    this.events = this.events.filter(e => e.id !== id);
+  }
+
+  public async deleteEdition(id: string): Promise<void> {
+    const eventIds = this.events.filter(e => e.editionId === id).map(e => e.id);
+    this.certificates = this.certificates.filter(c => c.editionId !== id && (!c.eventId || !eventIds.includes(c.eventId)));
+    this.attendances = this.attendances.filter(a => !a.eventId || !eventIds.includes(a.eventId));
+    this.participations = this.participations.filter(p => p.editionId !== id && (!p.eventId || !eventIds.includes(p.eventId)));
+    this.events = this.events.filter(e => e.editionId !== id);
+    this.editions = this.editions.filter(e => e.id !== id);
   }
 
   public async findAllEditions(projectId: string): Promise<CompleteProjectEdition[]> {
@@ -391,9 +418,9 @@ export default class FakeProjectsRepository implements ProjectsRepository {
     const participant =
       this.participants.find(
         participant =>
-          participant.email === email ||
-          participant.matricula === matricula ||
-          participant.phoneNumber === phoneNumber,
+          (!!email && participant.email === email) ||
+          (!!matricula && participant.matricula === matricula) ||
+          (!!phoneNumber && participant.phoneNumber === phoneNumber),
       ) || null;
 
     return participant;
@@ -438,7 +465,7 @@ export default class FakeProjectsRepository implements ProjectsRepository {
   }
 
   public async findParticipantsByEvent(eventId: string): Promise<ProjectParticipant[]> {
-    const participations = this.participations.filter(participation => participation.editionId === eventId);
+    const participations = this.participations.filter(participation => participation.eventId === eventId);
     const participantIds = participations.map(participation => participation.participantId);
 
     return this.participants.filter(participant => participantIds.includes(participant.id));
@@ -478,6 +505,17 @@ export default class FakeProjectsRepository implements ProjectsRepository {
     return participations;
   }
 
+  public async findParticipationsByParticipant(
+    participantId: string,
+  ): Promise<(ProjectParticipation & { event: ProjectEvent | null })[]> {
+    return this.participations
+      .filter(participation => participation.participantId === participantId && participation.eventId)
+      .map(participation => ({
+        ...participation,
+        event: this.events.find(event => event.id === participation.eventId) ?? null,
+      }));
+  }
+
   public async findProjectById(id: string): Promise<Project | null> {
     const project = this.projects.find(project => project.id === id) || null;
 
@@ -494,6 +532,50 @@ export default class FakeProjectsRepository implements ProjectsRepository {
     const speaker = this.speakers.find(speaker => speaker.id === id) || null;
 
     return speaker;
+  }
+
+  public async findSpeakers(): Promise<ProjectSpeaker[]> {
+    return [...this.speakers].sort((left, right) => left.name.localeCompare(right.name));
+  }
+
+  public async updateSpeaker(id: string, data: UpdateSpeakerDTO): Promise<ProjectSpeaker> {
+    const speaker = this.speakers.find(s => s.id === id);
+    if (!speaker) {
+      throw new Error("Speaker not found");
+    }
+
+    Object.assign(speaker, {
+      ...(data.name && { name: data.name }),
+      ...(data.about !== undefined && { about: data.about || null }),
+      ...(data.photoUrl !== undefined && { photoUrl: data.photoUrl }),
+      updatedAt: new Date(),
+    });
+
+    return speaker;
+  }
+
+  public async searchParticipants({
+    editionId,
+    limit,
+    query,
+  }: SearchParticipantsQuery): Promise<ProjectParticipant[]> {
+    const lowerQuery = query.toLowerCase();
+    const editionParticipantIds =
+      editionId &&
+      this.participations
+        .filter(participation => participation.editionId === editionId)
+        .map(participation => participation.participantId);
+
+    return this.participants
+      .filter(
+        participant =>
+          participant.name.toLowerCase().includes(lowerQuery) ||
+          participant.email.toLowerCase().includes(lowerQuery) ||
+          participant.matricula?.includes(query),
+      )
+      .filter(participant => !editionParticipantIds || editionParticipantIds.includes(participant.id))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .slice(0, limit);
   }
 
   public async updateParticipant(
@@ -513,5 +595,33 @@ export default class FakeProjectsRepository implements ProjectsRepository {
     }
 
     return participant;
+  }
+
+  public async updateEdition(id: string, data: UpdateEditionDTO): Promise<ProjectEdition> {
+    const edition = this.editions.find(e => e.id === id);
+    if (!edition) {
+      throw new Error("Edition not found");
+    }
+
+    Object.assign(edition, {
+      ...data,
+      updatedAt: new Date(),
+    });
+
+    return edition;
+  }
+
+  public async updateEvent(id: string, data: UpdateEventDTO): Promise<ProjectEvent> {
+    const event = this.events.find(e => e.id === id);
+    if (!event) {
+      throw new Error("Event not found");
+    }
+
+    Object.assign(event, {
+      ...data,
+      updatedAt: new Date(),
+    });
+
+    return event;
   }
 }

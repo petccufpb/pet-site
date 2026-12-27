@@ -16,9 +16,11 @@ import {
 
 interface HeadProps {
   data: SDCScheduleData;
+  /** Mostra apenas a logo e a quantidade de inscritos (sem a seção "Sobre") */
+  compact?: boolean;
 }
 
-export async function Head({ data: { logoUrl, name } }: HeadProps) {
+export async function Head({ data: { logoUrl, name }, compact = false }: HeadProps) {
   const participantsRes = await fetch(process.env.NEXT_PUBLIC_API_URL + "/projects/editions?project=SDC", {
     cache: "no-store",
   });
@@ -31,7 +33,7 @@ export async function Head({ data: { logoUrl, name } }: HeadProps) {
   }
 
   return (
-    <HeadContainer>
+    <HeadContainer $compact={compact}>
       <Section>
         {logo.includes("<svg") ? parse(logo) : <img src={logoUrl} alt={`Logo da ${name}`} />}
 
@@ -46,6 +48,7 @@ export async function Head({ data: { logoUrl, name } }: HeadProps) {
           </div>
         </div>
       </Section>
+      {!compact && (
       <Section>
         <SectionTitle>SOBRE</SectionTitle>
         <div>
@@ -73,6 +76,7 @@ export async function Head({ data: { logoUrl, name } }: HeadProps) {
           </MoreInfo>
         </div>
       </Section>
+      )}
     </HeadContainer>
   );
 }

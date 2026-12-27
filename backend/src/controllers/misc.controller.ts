@@ -1,6 +1,15 @@
 import { QueryRequired } from "@hyoretsu/decorators";
 import { CacheTTL } from "@nestjs/cache-manager";
-import { Controller, Get, Query } from "@nestjs/common";
+import { BadRequestException, Controller, Get, Query } from "@nestjs/common";
+
+const ALLOWED_YOUTUBE_ROUTES = new Set([
+  "videos",
+  "playlists",
+  "playlistItems",
+  "search",
+  "channels",
+  "commentThreads",
+]);
 
 @Controller()
 export class MiscController {
@@ -12,13 +21,26 @@ export class MiscController {
     @QueryRequired("route") route: string,
     @Query() params: Record<string, string>,
   ): Promise<any> {
-    const paramsArr = Object.entries(params).filter(([key]) => key !== "route");
+    if (!ALLOWED_YOUTUBE_ROUTES.has(route)) {
+      throw new BadRequestException("Rota do YouTube não permitida");
+    }
 
-    const url = `https://youtube.googleapis.com/youtube/v3/${route}?key=${
-      process.env.GOOGLE_API_KEY
-    }&maxResults=${route === "commentThreads" ? 100 : 50}${
-      route !== "commentThreads" ? "&order=date" : ""
-    }&part=snippet${paramsArr.reduce((str, [param, value]) => `${str}&${param}=${value}`, "")}`;
+    const searchParams = new URLSearchParams({
+      key: process.env.GOOGLE_API_KEY ?? "",
+      maxResults: String(route === "commentThreads" ? 100 : 50),
+      part: "snippet",
+    });
+
+    if (route !== "commentThreads") {
+      searchParams.set("order", "date");
+    }
+
+    for (const [param, value] of Object.entries(params)) {
+      if (param === "route" || param === "key") continue;
+      searchParams.set(param, String(value));
+    }
+
+    const url = `https://youtube.googleapis.com/youtube/v3/${route}?${searchParams.toString()}`;
 
     const res = await fetch(url);
 

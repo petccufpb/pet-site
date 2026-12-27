@@ -1,12 +1,15 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { HiOutlineCheckBadge } from "react-icons/hi2";
 import InputMask from "react-input-mask";
 import { z } from "zod";
 
+import api from "@services/api";
+
+import { SpeakerForm } from "./components/SpeakerForm";
 import {
   Area,
   AreaContainer,
@@ -17,7 +20,18 @@ import {
   SelectButton,
   SelectionContainer,
   SendButton,
+  SpeakerInfo,
+  SpeakerItem,
+  SpeakerList,
+  SpeakerPhoto,
 } from "./styles";
+
+interface Speaker {
+  id: string;
+  name: string;
+  about?: string | null;
+  photoUrl: string;
+}
 
 const sendFormSchema = z.object({
   edition: z.number().positive("O número da edição deve ser positivo").min(1),
@@ -31,14 +45,44 @@ type SendFormData = z.infer<typeof sendFormSchema>;
 export default function AdminPage() {
   const [selectedArea, setSelectedArea] = useState(0);
   const [gameDay, setGameDay] = useState(false);
+  const [speakers, setSpeakers] = useState<Speaker[]>([]);
+  const [speakersVersion, setSpeakersVersion] = useState(0);
+  const [isLoadingSpeakers, setIsLoadingSpeakers] = useState(false);
+  const [speakerListError, setSpeakerListError] = useState(false);
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm<SendFormData>({
     resolver: zodResolver(sendFormSchema),
   });
+
+
+  useEffect(() => {
+    if (selectedArea !== 2) return;
+
+    let isCurrent = true;
+    setIsLoadingSpeakers(true);
+    setSpeakerListError(false);
+
+    api
+      .get<Speaker[]>("/projects/speakers")
+      .then(({ data }) => {
+        if (isCurrent) setSpeakers(data);
+      })
+      .catch(error => {
+        console.error(error);
+        if (isCurrent) setSpeakerListError(true);
+      })
+      .finally(() => {
+        if (isCurrent) setIsLoadingSpeakers(false);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [selectedArea, speakersVersion]);
 
   return (
     <Container>
@@ -106,6 +150,68 @@ export default function AdminPage() {
       {selectedArea === 1 && (
         <AreaContainer>
           <Area>Teste</Area>
+        </AreaContainer>
+      )}
+
+      {selectedArea === 2 && (
+        <AreaContainer>
+          <SpeakerForm onCreated={() => setSpeakersVersion(version => version + 1)} />
+
+          <section>
+            <h2>Palestrantes cadastrados</h2>
+            {isLoadingSpeakers ? (
+              <p>Carregando palestrantes...</p>
+            ) : speakerListError ? (
+              <p role="alert">Não foi possível carregar a lista de palestrantes.</p>
+            ) : speakers.length === 0 ? (
+              <p>Nenhum palestrante cadastrado.</p>
+            ) : (
+              <SpeakerList>
+                {speakers.map(speaker => {
+                  let photoSrc = speaker.photoUrl;
+                  if (photoSrc && photoSrc.includes("drive.google.com/uc?id=")) {
+                    const id = photoSrc.split("id=")[1]?.split("&")[0];
+                    if (id) photoSrc = `https://lh3.googleusercontent.com/d/${id}`;
+                  } else if (photoSrc && photoSrc.includes("drive.google.com/thumbnail?id=")) {
+                    const id = photoSrc.split("id=")[1]?.split("&")[0];
+                    if (id) photoSrc = `https://lh3.googleusercontent.com/d/${id}`;
+                  } else if (photoSrc && photoSrc.includes("drive.google.com/file/d/")) {
+                    const id = photoSrc.split("/file/d/")[1]?.split("/")[0];
+                    if (id) photoSrc = `https://lh3.googleusercontent.com/d/${id}`;
+                  }
+
+                  const hasValidPhoto = Boolean(photoSrc && photoSrc.trim().length > 0);
+
+                  return (
+                    <SpeakerItem key={speaker.id}>
+                      <SpeakerPhoto>
+                        {hasValidPhoto ? (
+                          <img
+                            src={photoSrc}
+                            alt={speaker.name}
+                            referrerPolicy="no-referrer"
+                            onError={e => {
+                              const target = e.currentTarget;
+                              target.style.display = "none";
+                              if (target.parentElement) {
+                                target.parentElement.innerText = "Sem foto";
+                              }
+                            }}
+                          />
+                        ) : (
+                          "Sem foto"
+                        )}
+                      </SpeakerPhoto>
+                      <SpeakerInfo>
+                        <h3>{speaker.name}</h3>
+                        {speaker.about && <p>{speaker.about}</p>}
+                      </SpeakerInfo>
+                    </SpeakerItem>
+                  );
+                })}
+              </SpeakerList>
+            )}
+          </section>
         </AreaContainer>
       )}
     </Container>

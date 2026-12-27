@@ -1,5 +1,6 @@
-import { Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import {
+  Prisma,
   Project,
   ProjectAttendance,
   ProjectCertificate,
@@ -16,8 +17,11 @@ import CreateEventDTO from "@modules/projects/dtos/CreateEvent.dto";
 import CreateParticipantDTO from "@modules/projects/dtos/CreateParticipant.dto";
 import CreateProjectDTO from "@modules/projects/dtos/CreateProject.dto";
 import CreateSpeakerDTO from "@modules/projects/dtos/CreateSpeaker.dto";
+import UpdateSpeakerDTO from "@modules/projects/dtos/UpdateSpeaker.dto";
 import type FindEventParticipationsByEditionDTO from "@modules/projects/dtos/FindEventParticipationsByEdition.dto";
 import FindExistingParticipantDTO from "@modules/projects/dtos/FindExistingParticipant.dto";
+import UpdateEditionDTO from "@modules/projects/dtos/UpdateEdition.dto";
+import UpdateEventDTO from "@modules/projects/dtos/UpdateEvent.dto";
 import UpdateParticipantDTO from "@modules/projects/dtos/UpdateParticipant.dto";
 import ProjectsRepository, {
   CertificateInfo,
@@ -29,6 +33,7 @@ import ProjectsRepository, {
   CreateRepoParticipation,
   FindEditionDTO,
   FindExistingEventDTO,
+  SearchParticipantsQuery,
 } from "@modules/projects/repositories/projects.repository";
 
 @Injectable()
@@ -36,9 +41,17 @@ export default class PrismaProjectsRepository implements ProjectsRepository {
   constructor(private prisma: PrismaService) {}
 
   public async createAttendance(data: CreateRepoAttendance): Promise<ProjectAttendance> {
-    const attendance = await this.prisma.projectAttendance.create({ data });
+    try {
+      const attendance = await this.prisma.projectAttendance.create({ data });
 
-    return attendance;
+      return attendance;
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+        throw new HttpException("Você já marcou frequência", HttpStatus.CONFLICT);
+      }
+
+      throw err;
+    }
   }
 
   public async createCertificate(data: CertificateInfo): Promise<ProjectCertificate> {
@@ -98,6 +111,63 @@ export default class PrismaProjectsRepository implements ProjectsRepository {
         },
       },
     });
+  }
+
+  public async deleteEvent(id: string): Promise<void> {
+    // Remove os registros que dependem do evento (sem onDelete cascade no schema) e depois o evento
+    await this.prisma.$transaction([
+      this.prisma.projectCertificateTemplate.deleteMany({ where: { eventId: id } }),
+      this.prisma.projectCertificate.deleteMany({ where: { eventId: id } }),
+      this.prisma.projectAttendance.deleteMany({ where: { eventId: id } }),
+      this.prisma.projectParticipation.deleteMany({ where: { eventId: id } }),
+      this.prisma.projectEvent.delete({ where: { id } }),
+    ]);
+  }
+
+  public async deleteEdition(id: string): Promise<void> {
+    const events = await this.prisma.projectEvent.findMany({
+      where: { editionId: id },
+      select: { id: true },
+    });
+    const eventIds = events.map(e => e.id);
+
+    await this.prisma.$transaction([
+      this.prisma.projectCertificateTemplate.deleteMany({
+        where: {
+          OR: [
+            { editionId: id },
+            { eventId: { in: eventIds } },
+          ],
+        },
+      }),
+      this.prisma.projectCertificate.deleteMany({
+        where: {
+          OR: [
+            { editionId: id },
+            { eventId: { in: eventIds } },
+          ],
+        },
+      }),
+      this.prisma.projectAttendance.deleteMany({
+        where: {
+          eventId: { in: eventIds },
+        },
+      }),
+      this.prisma.projectParticipation.deleteMany({
+        where: {
+          OR: [
+            { editionId: id },
+            { eventId: { in: eventIds } },
+          ],
+        },
+      }),
+      this.prisma.projectEvent.deleteMany({
+        where: { editionId: id },
+      }),
+      this.prisma.projectEdition.delete({
+        where: { id },
+      }),
+    ]);
   }
 
   public async findAllEditions(projectId: string): Promise<CompleteProjectEdition[]> {
@@ -308,9 +378,14 @@ export default class PrismaProjectsRepository implements ProjectsRepository {
     matricula,
     phoneNumber,
   }: FindExistingParticipantDTO): Promise<ProjectParticipant | null> {
+    // Sem o filtro, { matricula: null } vira "IS NULL" e casa com qualquer participante externo
     const participant = await this.prisma.projectParticipant.findFirst({
       where: {
-        OR: [{ email }, { matricula }, { phoneNumber }],
+        OR: [
+          ...(email ? [{ email }] : []),
+          ...(matricula ? [{ matricula }] : []),
+          ...(phoneNumber ? [{ phoneNumber }] : []),
+        ],
       },
     });
 
@@ -413,6 +488,17 @@ export default class PrismaProjectsRepository implements ProjectsRepository {
     return participants;
   }
 
+  public async findParticipationsByParticipant(
+    participantId: string,
+  ): Promise<(ProjectParticipation & { event: ProjectEvent | null })[]> {
+    const participations = await this.prisma.projectParticipation.findMany({
+      where: { participantId, eventId: { not: null } },
+      include: { event: true },
+    });
+
+    return participations;
+  }
+
   public async findProjectById(id: string): Promise<Project | null> {
     const project = await this.prisma.project.findFirst({
       where: { id },
@@ -437,6 +523,48 @@ export default class PrismaProjectsRepository implements ProjectsRepository {
     return speaker;
   }
 
+  public async findSpeakers(): Promise<ProjectSpeaker[]> {
+    const speakers = await this.prisma.projectSpeaker.findMany({
+      orderBy: { name: "asc" },
+    });
+
+    return speakers;
+  }
+
+  public async updateSpeaker(id: string, data: UpdateSpeakerDTO): Promise<ProjectSpeaker> {
+    const speaker = await this.prisma.projectSpeaker.update({
+      data: {
+        ...(data.name && { name: data.name }),
+        ...(data.about !== undefined && { about: data.about || null }),
+        ...(data.photoUrl !== undefined && { photoUrl: data.photoUrl }),
+      },
+      where: { id },
+    });
+
+    return speaker;
+  }
+
+  public async searchParticipants({
+    editionId,
+    limit,
+    query,
+  }: SearchParticipantsQuery): Promise<ProjectParticipant[]> {
+    const participants = await this.prisma.projectParticipant.findMany({
+      where: {
+        OR: [
+          { name: { contains: query, mode: "insensitive" } },
+          { email: { contains: query, mode: "insensitive" } },
+          { matricula: { contains: query } },
+        ],
+        ...(editionId && { projectsParticipated: { some: { editionId } } }),
+      },
+      orderBy: { name: "asc" },
+      take: limit,
+    });
+
+    return participants;
+  }
+
   public async updateParticipant(
     id: string,
     { course, email, phoneNumber }: UpdateParticipantDTO,
@@ -453,5 +581,53 @@ export default class PrismaProjectsRepository implements ProjectsRepository {
     });
 
     return participant;
+  }
+
+  public async updateEdition(
+    id: string,
+    data: UpdateEditionDTO,
+  ): Promise<ProjectEdition> {
+    const edition = await this.prisma.projectEdition.update({
+      data: {
+        ...(data.name !== undefined && { name: data.name }),
+        ...(data.number !== undefined && { number: data.number }),
+        ...(data.date !== undefined && { date: data.date }),
+        ...(data.logoUrl !== undefined && { logoUrl: data.logoUrl }),
+        ...(data.minimumAttendance !== undefined && { minimumAttendance: data.minimumAttendance }),
+        ...(data.projectId !== undefined && { projectId: data.projectId }),
+      },
+      where: {
+        id,
+      },
+    });
+
+    return edition;
+  }
+
+  public async updateEvent(
+    id: string,
+    data: UpdateEventDTO,
+  ): Promise<ProjectEvent> {
+    const event = await this.prisma.projectEvent.update({
+      data: {
+        ...(data.name && { name: data.name }),
+        ...(data.about !== undefined && { about: data.about }),
+        ...(data.capacity !== undefined && { capacity: data.capacity }),
+        ...(data.extraCapacity !== undefined && { extraCapacity: data.extraCapacity }),
+        ...(data.location !== undefined && { location: data.location }),
+        ...(data.onSite !== undefined && { onSite: data.onSite }),
+        ...(data.speakerId && { speakerId: data.speakerId }),
+        ...(data.startTime && { startTime: data.startTime }),
+        ...(data.endTime && { endTime: data.endTime }),
+        ...(data.type !== undefined && { type: data.type }),
+        ...(data.allowMultiple !== undefined && { allowMultiple: data.allowMultiple }),
+        ...(data.externalSignup !== undefined && { externalSignup: data.externalSignup }),
+      },
+      where: {
+        id,
+      },
+    });
+
+    return event;
   }
 }

@@ -17,6 +17,9 @@ import CreateParticipantDTO from "../dtos/CreateParticipant.dto";
 import CreateParticipationDTO from "../dtos/CreateParticipation.dto";
 import CreateProjectDTO from "../dtos/CreateProject.dto";
 import CreateSpeakerDTO from "../dtos/CreateSpeaker.dto";
+import UpdateSpeakerDTO from "../dtos/UpdateSpeaker.dto";
+import UpdateEditionDTO from "../dtos/UpdateEdition.dto";
+import UpdateEventDTO from "../dtos/UpdateEvent.dto";
 import type FindEventParticipationsByEditionDTO from "../dtos/FindEventParticipationsByEdition.dto";
 import FindExistingParticipantDTO from "../dtos/FindExistingParticipant.dto";
 import UpdateParticipantDTO from "../dtos/UpdateParticipant.dto";
@@ -28,7 +31,7 @@ export interface CertificateInfo {
   participantId: string;
 }
 
-export interface CreateRepoAttendance extends Omit<CreateAttendanceDTO, "email" | "matricula"> {
+export interface CreateRepoAttendance extends Omit<CreateAttendanceDTO, "admin" | "email" | "manual" | "matricula"> {
   participantId: string;
 }
 
@@ -56,6 +59,12 @@ export type FindParticipationDTO =
       eventId: string;
       participantId: string;
     };
+
+export interface SearchParticipantsQuery {
+  editionId?: string;
+  limit: number;
+  query: string;
+}
 
 export type CompleteProjectAttendance = Prisma.ProjectAttendanceGetPayload<{
   include: {
@@ -102,6 +111,8 @@ export default abstract class ProjectsRepository {
   abstract createParticipation(data: CreateRepoParticipation): Promise<ProjectParticipation>;
   abstract createProject(data: CreateProjectDTO): Promise<Project>;
   abstract createSpeaker(data: CreateSpeakerDTO): Promise<ProjectSpeaker>;
+  abstract deleteEdition(id: string): Promise<void>;
+  abstract deleteEvent(id: string): Promise<void>;
   abstract deleteParticipation(participantId: string, eventId: string): Promise<void>;
   abstract findAllEditions(projectId: string): Promise<CompleteProjectEdition[]>;
   abstract findAllEvents(): Promise<ProjectEvent[]>;
@@ -129,8 +140,16 @@ export default abstract class ProjectsRepository {
   abstract findParticipation(data: FindParticipationDTO): Promise<ProjectParticipation | null>;
   abstract findParticipationsByEdition(editionId: string): Promise<ProjectParticipation[]>;
   abstract findParticipationsByEvent(eventId: string): Promise<ProjectParticipation[]>;
+  abstract findParticipationsByParticipant(
+    participantId: string,
+  ): Promise<(ProjectParticipation & { event: ProjectEvent | null })[]>;
   abstract findProjectById(id: string): Promise<Project | null>;
   abstract findProjectByTitle(title: string): Promise<Project | null>;
   abstract findSpeakerById(id: string): Promise<ProjectSpeaker | null>;
+  abstract findSpeakers(): Promise<ProjectSpeaker[]>;
+  abstract updateSpeaker(id: string, data: UpdateSpeakerDTO): Promise<ProjectSpeaker>;
+  abstract searchParticipants(data: SearchParticipantsQuery): Promise<ProjectParticipant[]>;
+  abstract updateEdition(id: string, data: UpdateEditionDTO): Promise<ProjectEdition>;
+  abstract updateEvent(id: string, data: UpdateEventDTO): Promise<ProjectEvent>;
   abstract updateParticipant(id: string, data: UpdateParticipantDTO): Promise<ProjectParticipant>;
 }
