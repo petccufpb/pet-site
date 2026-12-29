@@ -20,3 +20,7 @@ next-env.d.ts
 
 # anotações para reuniões
 anotacoes.md
+
+# Backups do banco (contêm dados pessoais, nunca versionar)
+**/backups
+*.dump
