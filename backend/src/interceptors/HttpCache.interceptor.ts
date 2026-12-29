@@ -10,7 +10,10 @@ const UNCACHED_PATHS = ["/health"];
  */
 @Injectable()
 export class HttpCacheInterceptor extends CacheInterceptor {
-  protected trackBy(context: ExecutionContext): string | undefined {
+  // Sem anotar o tipo de retorno de propósito: dependendo da versão resolvida do @nestjs/cache-manager,
+  // o `trackBy` da classe base devolve `string | undefined` ou um tipo mais amplo (`null`/`Promise`).
+  // O tipo inferido acompanha a classe base nos dois casos.
+  protected trackBy(context: ExecutionContext) {
     const path: string | undefined = context.switchToHttp().getRequest()?.path;
 
     if (path && UNCACHED_PATHS.includes(path.replace(/\/+$/, ""))) {
