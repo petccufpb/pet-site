@@ -1,4 +1,4 @@
-import { CacheInterceptor, CacheModule } from "@nestjs/cache-manager";
+import { CacheModule } from "@nestjs/cache-manager";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { APP_INTERCEPTOR } from "@nestjs/core";
@@ -8,8 +8,12 @@ import { MembersModule } from "@modules/members/members.module";
 import NewsModule from "@modules/news/news.module";
 import ProjectsModule from "@modules/projects/projects.module";
 
+import { PrismaService } from "@database/prisma.service";
+
+import { HealthController } from "./controllers/health.controller";
 import { MiscController } from "./controllers/misc.controller";
 import { CacheInvalidationInterceptor } from "./interceptors/CacheInvalidation.interceptor";
+import { HttpCacheInterceptor } from "./interceptors/HttpCache.interceptor";
 
 @Module({
   imports: [
@@ -30,14 +34,15 @@ import { CacheInvalidationInterceptor } from "./interceptors/CacheInvalidation.i
     }),
     ...[AuthModule, MembersModule, NewsModule, ProjectsModule],
   ],
-  controllers: [MiscController],
+  controllers: [MiscController, HealthController],
   providers: [
+    PrismaService,
     ...(process.env.RAILWAY_ENVIRONMENT === "development" || process.env.NODE_ENV === "development"
       ? []
       : [
           {
             provide: APP_INTERCEPTOR,
-            useClass: CacheInterceptor,
+            useClass: HttpCacheInterceptor,
           },
           // Esvazia o cache após qualquer escrita bem-sucedida
           {
